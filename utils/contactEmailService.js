@@ -15,9 +15,9 @@ const createTransporter = () => {
 export const sendContactNotificationEmail = async (contactData) => {
     try {
         const transporter = createTransporter();
-        
+
         const { fullName, email, phone, subject, message } = contactData;
-        
+
         const htmlBody = `
             <!DOCTYPE html>
             <html>
@@ -114,19 +114,19 @@ export const sendContactNotificationEmail = async (contactData) => {
                         
                         <div class="footer">
                             <p>This message was sent from the GEARGRID contact form</p>
-                            <p>Received at: ${new Date().toLocaleString('en-IN', { 
-                                timeZone: 'Asia/Kolkata',
-                                dateStyle: 'full',
-                                timeStyle: 'long'
-                            })}</p>
+                            <p>Received at: ${new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            dateStyle: 'full',
+            timeStyle: 'long'
+        })}</p>
                         </div>
                     </div>
                 </div>
             </body>
             </html>
         `;
-        
-        
+
+
         const textBody = `
 New Contact Message Received - GEARGRID
 
@@ -141,27 +141,27 @@ ${message}
 ---
 Received at: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
         `;
-        
+
         const mailOptions = {
             from: `"GEARGRID Contact Form" <${process.env.NODEMAILER_EMAIL}>`,
             to: process.env.ADMIN_EMAIL || 'krishnaaja802@gmail.com',
             subject: `New Contact Message: ${subject}`,
             text: textBody,
             html: htmlBody,
-            replyTo: email 
+            replyTo: email
         };
-        
+
         const info = await transporter.sendMail(mailOptions);
-        
+
         console.log('Contact notification email sent:', info.messageId);
         return {
             success: true,
             messageId: info.messageId
         };
-        
+
     } catch (error) {
         console.error('Error sending contact notification email:', error);
-       
+
         return {
             success: false,
             error: error.message
@@ -173,9 +173,9 @@ Received at: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
 export const sendAutoReplyEmail = async (contactData) => {
     try {
         const transporter = createTransporter();
-        
+
         const { fullName, email, subject } = contactData;
-        
+
         const htmlBody = `
             <!DOCTYPE html>
             <html>
@@ -264,7 +264,7 @@ export const sendAutoReplyEmail = async (contactData) => {
                             </ul>
                             
                             <center>
-                                <a href="${'http://localhost:5000'}/shop" class="button">
+                                <a href="${process.env.APP_URL || 'http://localhost:5000'}/shop" class="button">
                                     Explore Our Products
                                 </a>
                             </center>
@@ -279,7 +279,7 @@ export const sendAutoReplyEmail = async (contactData) => {
             </body>
             </html>
         `;
-        
+
         const textBody = `
 Hi ${fullName},
 
@@ -293,7 +293,7 @@ GEARGRID Team
 ---
 This is an automated message. Please do not reply to this email.
         `;
-        
+
         const mailOptions = {
             from: `"GEARGRID Support" <${process.env.NODEMAILER_EMAIL}>`,
             to: email,
@@ -301,15 +301,15 @@ This is an automated message. Please do not reply to this email.
             text: textBody,
             html: htmlBody
         };
-        
+
         const info = await transporter.sendMail(mailOptions);
-        
+
         console.log('Auto-reply email sent:', info.messageId);
         return {
             success: true,
             messageId: info.messageId
         };
-        
+
     } catch (error) {
         console.error('Error sending auto-reply email:', error);
         return {

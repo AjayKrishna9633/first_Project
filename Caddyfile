@@ -1,0 +1,9 @@
+{$SITE_ADDRESS:localhost} {
+    encode zstd gzip
+    reverse_proxy app:5000
+}
+
+# Send www to the main domain so the login cookie stays on one host
+{$WWW_ADDRESS:www.localhost} {
+    redir {$APP_URL:https://localhost}{uri} permanent
+}
