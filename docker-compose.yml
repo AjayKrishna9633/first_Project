@@ -1,13 +1,16 @@
 services:
   app:
     build: .
-    ports:
-      - "5000:5000"
+    # Not published to the host: all traffic goes through Caddy
+    expose:
+      - "5000"
     env_file:
       - .env
     environment:
       # Overrides MONGODB_URI from .env: inside Compose, Mongo is reachable by service name
       MONGODB_URI: mongodb://mongo:27017/nodewebapp
+      # Public address of the site, used for the Google callback and email links
+      APP_URL: ${APP_URL:-https://localhost}
     depends_on:
       mongo:
         condition: service_healthy
@@ -24,5 +27,24 @@ services:
       retries: 10
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      WWW_ADDRESS: ${WWW_ADDRESS:-www.localhost}
+      APP_URL: ${APP_URL:-https://localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates, keep across restarts
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
 volumes:
   mongo-data:
+  caddy-data:
+  caddy-config:

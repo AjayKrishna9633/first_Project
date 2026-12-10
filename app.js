@@ -26,13 +26,15 @@ db();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.set('trust proxy', 1)
+
 // Session configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
-        secure: false,
+        secure: 'auto', // secure over HTTPS, still works over plain HTTP
         httpOnly: true,
         maxAge: 72 * 60 * 60 * 1000
     }
