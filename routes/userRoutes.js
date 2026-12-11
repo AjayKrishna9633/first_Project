@@ -14,6 +14,7 @@ import contactCtrl from "../controllers/user/contactController.js";
 import couponSafeCancellation from "../controllers/user/couponSafeCancellation.js";
 import { checkPendingAdjustments } from "../middlewares/paymentAdjustmentGuard.js";
 import StatusCodes from "../utils/statusCodes.js";
+import { loginLimiter, signupLimiter, otpSendLimiter, otpVerifyLimiter, contactLimiter } from "../middlewares/rateLimiters.js";
 const router = Router();
 
 //  HOME ROUTE 
@@ -30,21 +31,21 @@ router.get('/', (req, res) => {
 
 // SIGNUP ROUTES
 router.get('/signup', isNotAuthenticated, userCtrl.getSignup);
-router.post('/signup', isNotAuthenticated, userCtrl.registerUser);
+router.post('/signup', signupLimiter, isNotAuthenticated, userCtrl.registerUser);
 
 // LOGIN ROUTES
 router.get('/login', isNotAuthenticated, userCtrl.getLogin);
-router.post('/login', isNotAuthenticated, userCtrl.loginUser);
+router.post('/login', loginLimiter, isNotAuthenticated, userCtrl.loginUser);
 
 // OTP ROUTES
 router.get('/otp', isNotAuthenticated, userCtrl.getOtp);
-router.post('/verify-otp', isNotAuthenticated, userCtrl.verifyOtp);
-router.post('/resend-otp', isNotAuthenticated, userCtrl.resendOtp);
+router.post('/verify-otp', otpVerifyLimiter, isNotAuthenticated, userCtrl.verifyOtp);
+router.post('/resend-otp', otpSendLimiter, isNotAuthenticated, userCtrl.resendOtp);
 
 // FORGOT/RESET PASSWORD ROUTES 
 router.get('/forgot-password', isNotAuthenticated, userCtrl.getForgotPassword);
-router.post('/send-reset-otp', isNotAuthenticated, userCtrl.sendPasswordResetOTP);
-router.post('/verify-reset-otp', isNotAuthenticated, userCtrl.verifyResetOTP);
+router.post('/send-reset-otp', otpSendLimiter, isNotAuthenticated, userCtrl.sendPasswordResetOTP);
+router.post('/verify-reset-otp', otpVerifyLimiter, isNotAuthenticated, userCtrl.verifyResetOTP);
 router.patch('/reset-password', isNotAuthenticated, userCtrl.resetPassword);
 
 // GOOGLE OAUTH ROUTES
@@ -102,7 +103,7 @@ router.get('/contact', (req, res) => {
     res.render('user/contact', { user: req.session?.user || null });
 });
 
-router.post('/contact/send', contactCtrl.submitContactForm);
+router.post('/contact/send', contactLimiter, contactCtrl.submitContactForm);
 
 
 //shop page

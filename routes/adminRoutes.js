@@ -4,6 +4,7 @@ import categoryCtrl from "../controllers/admin/categoryController.js";
 import { isAdminAuthenticated ,isAdminNotAuthenticated } from "../middlewares/authMiddleware.js";
 import adminCtrl from '../controllers/admin/adminController.js'
 import { upload } from "../config/cloudinary.js";
+import { adminLoginLimiter } from "../middlewares/rateLimiters.js";
 import orderCtrl from '../controllers/admin/orderController.js';
 import salesReportCtrl from "../controllers/admin/salesReportController.js";
 import couponCtrl from "../controllers/admin/couponController.js";
@@ -13,7 +14,7 @@ const router = Router();
 
 //login routes
 router.get('/login',isAdminNotAuthenticated,adminCtrl.getLogin)
-router.post('/login',isAdminNotAuthenticated,adminCtrl.adminLogin)
+router.post('/login',adminLoginLimiter,isAdminNotAuthenticated,adminCtrl.adminLogin)
 
 //dashboard routes
 router.get('/dashboard',isAdminAuthenticated,adminCtrl.getDashboard);

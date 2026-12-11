@@ -2,6 +2,8 @@ import dotenv from 'dotenv';
 dotenv.config({ override: true, quiet: true });
 import express from 'express';
 import session from 'express-session';
+import MongoStore from 'connect-mongo';
+import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import db from './config/db.js';
@@ -22,6 +24,12 @@ const passport = passportModule.default;
 // Connect to database
 db();
 
+// Health check for Docker and uptime monitors: 200 only while the DB is connected
+app.get('/healthz', (req, res) => {
+    const dbUp = mongoose.connection.readyState === 1;
+    res.status(dbUp ? 200 : 503).json({ status: dbUp ? 'ok' : 'db-unavailable' });
+});
+
 // Body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -32,7 +40,13 @@ app.set('trust proxy', 1)
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    // Don't create a session (and a DB record) for every anonymous visitor
+    saveUninitialized: false,
+    // Keep sessions in Mongo so logins survive restarts and redeploys
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        ttl: 72 * 60 * 60 // seconds; matches cookie maxAge
+    }),
     cookie: {
         secure: 'auto', // secure over HTTPS, still works over plain HTTP
         httpOnly: true,
